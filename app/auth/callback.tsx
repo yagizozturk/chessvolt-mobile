@@ -17,6 +17,7 @@ import { colors } from "@/theme";
 // ================================================================================================
 type CallbackParams = {
   code?: string;
+  sb_flow_id?: string;
   token_hash?: string;
   type?: string;
   error?: string;
@@ -37,7 +38,7 @@ export default function AuthCallbackScreen() {
       }
 
       const result = params.code
-        ? await exchangeAuthCode(params.code)
+        ? await exchangeAuthCode(params.code, params.sb_flow_id)
         : params.token_hash && params.type
           ? await verifyEmailOtp(params.token_hash, params.type as EmailOtpType)
           : { ok: false as const, error: "This link is invalid or has expired." };
@@ -53,7 +54,7 @@ export default function AuthCallbackScreen() {
     return () => {
       cancelled = true;
     };
-  }, [params.code, params.token_hash, params.type, params.error, params.error_description]);
+  }, [params.code, params.sb_flow_id, params.token_hash, params.type, params.error, params.error_description]);
 
   if (error) {
     return (

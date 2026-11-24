@@ -54,10 +54,13 @@ export async function signOut(): Promise<AuthResult> {
 // ================================================================================================
 const codeExchanges = new Map<string, Promise<AuthResult>>();
 
-export function exchangeAuthCode(code: string): Promise<AuthResult> {
+// flowId: linkte sb_flow_id varsa (supabase-js experimental.appendPkceFlowIdToRedirects). Yoksa son akışın verifier'ı.
+export function exchangeAuthCode(code: string, flowId?: string): Promise<AuthResult> {
   let exchange = codeExchanges.get(code);
   if (!exchange) {
-    exchange = supabase.auth.exchangeCodeForSession(code).then(({ error }) => (error ? fail(error) : { ok: true }));
+    exchange = supabase.auth
+      .exchangeCodeForSession(code, flowId ? { flowId } : undefined)
+      .then(({ error }) => (error ? fail(error) : { ok: true }));
     codeExchanges.set(code, exchange);
   }
   return exchange;
