@@ -38,3 +38,13 @@ export async function loadProfile(): Promise<void> {
     setError(getErrorMessage(error, "We couldn't load your profile."));
   }
 }
+
+// Profil ekranında aşağı çekip yenileme: store'un durumuna dokunmaz, sadece veriyi tazeler.
+export async function refreshProfile(): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    useProfileStore.getState().setProfile(await fetchProfile());
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: getErrorMessage(error, "We couldn't refresh your profile.") };
+  }
+}
