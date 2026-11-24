@@ -1,0 +1,49 @@
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { useAppRouteState } from "@/features/auth/utilities/use-app-route-state";
+
+// ================================================================================================
+// Yönlendirme Stack.Protected guard'larıyla yapılır. Bir guard false olunca o ekranlar geçmişten
+// silinir ve kullanıcı ilk erişilebilir ekrana gider. Sıra önemli değil çünkü aynı anda tek grup açık.
+// auth/callback her zaman açık: OAuth ve e-posta linkleri (chessvolt://auth/callback) oraya düşer.
+// ================================================================================================
+export default function RootLayout() {
+  const routeState = useAppRouteState();
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={routeState === "app"}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Protected guard={__DEV__}>
+              <Stack.Screen name="sandbox" />
+            </Stack.Protected>
+          </Stack.Protected>
+
+          <Stack.Protected guard={routeState === "onboarding"}>
+            <Stack.Screen name="onboarding" />
+          </Stack.Protected>
+
+          <Stack.Protected guard={routeState === "password-recovery"}>
+            <Stack.Screen name="reset-password" />
+          </Stack.Protected>
+
+          <Stack.Protected guard={routeState === "loading"}>
+            <Stack.Screen name="loading" />
+          </Stack.Protected>
+
+          <Stack.Protected guard={routeState === "signed-out"}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+
+          <Stack.Screen name="auth/callback" />
+        </Stack>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

@@ -2,11 +2,10 @@ import { Chess } from "chess.js";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { ChessboardRef, MoveResult } from "react-native-chessboard";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { VoltBoard } from "./src/components/VoltBoard";
-import { historyText, snapshot } from "./src/game";
+import { VoltBoard } from "@/components/board/volt-board";
+import { historyText, snapshot } from "@/features/sandbox/utilities/game";
 
 function Button({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
@@ -22,7 +21,8 @@ function Button({ label, onPress, disabled = false }: { label: string; onPress: 
   );
 }
 
-function GameScreen() {
+// Prototip 01 tahtası. Faz 2 (oyun analizi) tahta işine kadar burada bekliyor.
+export function SandboxGameScreen() {
   const gameRef = useRef<Chess | null>(null);
   if (!gameRef.current) gameRef.current = new Chess();
   const game = gameRef.current;
@@ -141,16 +141,6 @@ function GameScreen() {
         )}
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-export default function App() {
-  return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <GameScreen />
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
   );
 }
 
