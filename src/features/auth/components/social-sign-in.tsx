@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
+import { LegalNotice } from "@/features/auth/components/legal-notice";
 import {
   type SocialAuthResult,
   isAppleSignInAvailable,
@@ -66,6 +67,7 @@ export function SocialSignIn({ mode, disabled = false, onBusyChange, onError }: 
           />
         </View>
       ) : null}
+      <LegalNotice />
     </View>
   );
 }
