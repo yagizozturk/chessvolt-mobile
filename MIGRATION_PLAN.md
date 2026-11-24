@@ -1,0 +1,85 @@
+# ChessVolt Mobile — Geçiş Planı (v1.0)
+
+> Durum: Faz 0 tamam, Faz 1 başlıyor · Son güncelleme: 24 Kasım 2026
+> Web reposu: `yagizozturk/chessvolt.com` (Next.js 16, Supabase, Zustand, chess.js)
+> Mobil reposu: oluşturuldu (içinde basit bir tahta var)
+> API referansı: web reposunda `docs/mobile-api.md`
+
+## 1. Alınan kararlar
+
+| Konu | Karar |
+|---|---|
+| Framework | Expo (Development Build, New Architecture). Native modüller yüzünden **Expo Go kullanılamaz**. |
+| Repo yapısı | Ayrı mobil repo. Monorepo yok. Mobil agent web reposunu `--add-dir ../chessvolt.com` ile **sadece okumak için** görür. |
+| Web değişiklikleri | Web reposundaki değişiklikleri web projesindeki agent yapar. Mobil agent web'e dokunmaz, eksik bulursa raporlar. |
+| Veri erişimi | Mobil **sadece web'in API route'larıyla** (`/http/...`) konuşur. Supabase yalnızca auth/oturum için kullanılır. İş mantığı web'de kalır. |
+| Paylaşılan kod | Saf TS modülleri mobile **kopyalanır**: `lib/chess/*`, `components/calculator/*/*.ts`, ilgili tipler, `get-critical-moments`, `lib/engine/parse-engine.ts`, `lib/engine/engine-score.ts`. |
+| Tahta | `react-native-chessboard` (enzomanuelmangano) v2: Skia 2 + Reanimated 4 + Gesture Handler. Ok desteği yok; v1.0'da gerekmiyor. |
+| Analiz motoru | **Stockfish cihazda** (native modül). Sunucu oyun analizi yapmıyor: chess-api.com yolu web'den kaldırıldı (web hiç kullanmıyordu, denemelerde 504 veriyordu). Sonuç `POST /http/game-analysis/analyze-game/stockfish` ile kaydedilir. |
+| Rating | Sunucu tek yazar. Sadece puzzle denemeleri rating'i değiştirir; oyun hataları değiştirmez. Mobilde rating sadece gösterilir. |
+| Volt Coach | v1.0'da sadece yazılı. TTS yok. |
+| v1.0 kapsamı | Giriş + Onboarding + Profil + **Oyun Analizi** + **Volt Tracker (sadece oyun hataları)** |
+| Sonraki sürümler | v1.1 Puzzle'lar · v1.2 Açılışlar (ok katmanı + hamle değerlendirmesi) · TTS |
+
+## 2. Fazlar
+
+### Faz 0 — Web backend hazırlığı ✅ (main'de)
+- [x] `requireAuth()` / `getOptionalAuth()` Bearer token kabul ediyor; RLS kullanıcı bağlamında çalışıyor.
+- [x] `PATCH /http/profile/username`, `PATCH /http/profile/platform-usernames`
+- [x] `POST /http/onboarding/complete` (başlangıç rating'i burada ayarlanıyor; ayrı bir rating route'u yok)
+- [x] `POST /http/favorites/toggle`
+- [x] `GET /http/profile`, `GET /http/game-analysis/[id]`, `GET /http/volt-tracker`
+- [x] `DELETE /http/account` + kullanıcı tablolarında `ON DELETE CASCADE` migration'ı; admin hesapları 403. Web profil sayfasına "Hesabı sil" butonu eklendi.
+- [x] `docs/mobile-api.md`
+- Ek iş (PR bekliyor): `feature/api-hardening` (sahiplik/girdi kontrolleri, testler, migration baseline, chess-api kaldırma, Supabase tipleri) ve `feature/rating-server-authority` (rating/onboarding/attempt yazımı sadece sunucuda).
+- [x] **Yayın:** (a) ve (b) `main`'e merge edildi (24 Kasım). Prod migration'ları uygulandı: `140000` → `160000` → `165000` → `170000` (baseline çalıştırılmadı). `SUPABASE_SERVICE_ROLE_KEY` prod'da tanımlı.
+
+### Faz 1 — İskelet + Giriş + Onboarding + Profil (mobil repo)
+Prompt: `claude/prompts/faz-1-mobile-agent.md`
+- [ ] Mevcut projenin incelenmesi (Expo/SDK/New Arch/dev build/tahta kütüphanesi).
+- [ ] Expo Router iskeleti: `(auth)`, `onboarding`, `(tabs)` (Analysis, Tracker, Profile).
+- [ ] Tema: web'deki `oklch` renkleri hex'e çevrilerek, açık/koyu.
+- [ ] API istemcisi: Bearer, 401'de bir kez refresh + tekrar, `ApiResponse<T>`, tipler `src/api/types`.
+- [ ] Supabase auth: e-posta/şifre, şifre sıfırlama (deep link), Google, **Sign in with Apple**.
+- [ ] Onboarding (web'deki `features/onboarding` ile aynı adımlar).
+- [ ] Profil: ad, platform kullanıcı adları, rating gösterimi, ses ayarı (cihazda), çıkış, **hesap silme**.
+- **Bitti sayılır:** Gerçek cihazda kayıt/giriş, onboarding ve profil düzenleme çalışıyor; değişiklikler web'de görünüyor.
+
+### Faz 2 — Oyun Analizi
+**2a. Motor spike'ı (önce bu, en büyük risk):**
+- [ ] Aday native paketleri dev build'de dene: `dawikk-stockfish` (iOS+Android, SF17, MultiPV) ve `@uzigogetta/react-native-stockfish-jsi` (JSI, iOS+Android).
+- [ ] Kriterler: iOS ve Android'de çalışıyor mu · MultiPV var mı · orta seviye bir Android telefonda 40 hamlelik bir oyunun tam analiz süresi · uygulama boyutuna etkisi (NNUE dosyaları) · bakım durumu.
+- [ ] **Lisans kontrolü:** Stockfish GPLv3 (bkz. Riskler).
+- [ ] Karar: hazır native paket / kendi Expo modülümüz (Stockfish C++ + Expo Modules) / son çare olarak sunucu tarafı Stockfish (web'de yeni iş, ayrı karar).
+
+**2b. Ekranlar:**
+- [ ] `AnalysisEngine` arayüzü + native implementasyon. Ekranlar motoru bilmez; ileride motor değişirse ekranlar etkilenmez.
+- [ ] `analyze-pgn-with-stockfish.ts` algoritmasını mobile taşı (scan / verify / alternative). Mobil için süre/depth ayarları ayrıca belirlenebilir.
+- [ ] Analiz ilerleme göstergesi + iptal; uygulama arka plana geçerse davranış.
+- [ ] Oyun listesi: chess.com ve lichess (kullanıcı adları profilden).
+- [ ] Önce `GET /http/game-analysis/{gameId}`; `null` ise cihazda analiz → `POST /http/game-analysis/analyze-game/stockfish` (`username` her zaman gönderilir).
+- [ ] Tahta entegrasyonu (react-native-chessboard): oyuncu rengine göre yön, highlight, terfi.
+- [ ] Hata çözme ekranı (`game-analysis-controller.tsx` referans): stepper, ipucu (`MAX_HINT_COUNT`), `alternativeUci` kabulü, doğru/yanlış geri bildirimi, streak, tamamlama diyaloğu, attempt akışı, favori butonu.
+- [ ] Yazılı Volt Coach kartı.
+- **Bitti sayılır:** chess.com/lichess oyunumu seçip cihazda analiz ettirip hatalarımı çözebiliyorum; web'de de aynı analiz görünüyor.
+
+### Faz 3 — Volt Tracker
+- [ ] `GET /http/volt-tracker?type=mistake`: liste, arama, sıralama, görünüm filtreleri.
+- [ ] Volt skorları (yanıttaki `volt` alanı; hesaplayıcı kopyası sadece gerekirse).
+- [ ] Bir hataya tıklayınca tekrar çözme ekranı (Faz 2'deki bileşen); attempt akışı `mobile-api.md` → "Practicing a mistake".
+- [ ] Puzzle/açılış sekmeleri gizli ya da "yakında".
+
+### Faz 4 — Mağaza
+- [ ] İkon, splash, uygulama adı, bundle id.
+- [ ] Gizlilik politikası URL'i (`/privacy` var), App Store gizlilik etiketleri, Google Play Data Safety formu.
+- [ ] EAS Build + Submit, TestFlight ve Google Play iç test.
+- [ ] Sentry (web'de var) ve analytics.
+- [ ] Apple inceleme için demo hesap.
+
+## 3. Riskler ve açık sorular
+1. **Stockfish GPLv3 lisansı:** Stockfish'i uygulamanın içine gömüp dağıtmak, GPL kapsamında uygulamanın kaynak kodunu da açma yükümlülüğü doğurabilir. Stockfish ekibi bu konuda geçmişte hukuki adım attı. Web reposunun public olması bir avantaj olabilir. Yayından önce netleştirilmeli.
+2. **Yedek motor yok.** chess-api.com yolu kaldırıldı. Native paketler çalışmazsa seçenekler: kendi Expo modülümüz ya da sunucu tarafı Stockfish (ayrı sunucu + kuyruk; maliyet ve iş).
+3. **Native Stockfish paketleri genç ve küçük projeler.** Spike sonucu belirleyici.
+4. **Analiz süresi ve pil:** Web ayarları (depth 14/20, 3–8 sn) telefonda uzun sürebilir.
+5. **Web ile tutarlılık:** Kopyalanan saf modüller web'de değişirse mobil geride kalır. Kopyalanan dosyaların başında kaynak yolu tutulur.
+6. **Yeni migration'lar:** Web'de ileride eklenen migration'lar prod'a elle uygulanıyor; kod deploy'u ile migration arasında kopukluk olursa canlı site bozulabilir. Sıra: önce migration, sonra kod.

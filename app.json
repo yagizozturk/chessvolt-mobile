@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "ChessVolt Prototype",
+    "slug": "chessvolt-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.chessvolt.prototype" },
+    "android": { "package": "com.chessvolt.prototype" }
+  }
+}

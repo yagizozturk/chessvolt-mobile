@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# native (Continuous Native Generation: `npx expo prebuild` ile üretilir)
+ios/
+android/
+
+# env (sadece .env.example repoda durur)
+.env*
+!.env.example
+
+# misc
+*.log
+.DS_Store
+*.tsbuildinfo
