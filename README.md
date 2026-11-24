@@ -1,55 +1,62 @@
-# ChessVolt Mobile — Prototip 01
+# ChessVolt Mobile
 
-Expo SDK 55 + React Native + TypeScript + react-native-chessboard 0.2.0 + chess.js.
+ChessVolt'un (https://www.chessvolt.com) iOS/Android uygulaması. Expo SDK 55, Expo Router, TypeScript (strict),
+New Architecture, development build (Expo Go ile çalışmaz).
 
-## Çalıştırma
+Mimari kurallar ve klasör yapısı: [CLAUDE.md](CLAUDE.md). Fazlar: [MIGRATION_PLAN.md](MIGRATION_PLAN.md).
+API referansı: web reposundaki `docs/mobile-api.md`.
 
-Node.js 22 LTS önerilir. Klasörü açıp:
+## Kurulum
+
+Node.js 22 LTS, Xcode (iOS), Android Studio + Android SDK (Android).
 
 ```bash
 npm ci
-npm run typecheck
-npm run ios
+cp .env.example .env    # üç değeri doldur
+npx expo prebuild --clean   # ios/ ve android/ üretir (gitignore'da)
+npm run ios             # ya da: npm run android
 ```
 
-`npm run ios`, macOS ve kurulu Xcode/iOS Simulator gerektirir. Android için Android Studio, Android SDK ve açık emülatör veya bağlı cihazla `npm run android` kullanın.
+İlk native derlemeden sonra JS değişiklikleri için `npm start` yeterlidir. Yeni bir native paket eklenince ya da
+`app.json` değişince tekrar `npx expo prebuild --clean` ve native derleme gerekir.
 
-İlk yerel derlemeden sonra Metro için `npm start` yeterlidir. Bu proje SDK 55'e sabittir; telefonunuzdaki güncel Expo Go farklı SDK kullanıyorsa yerel iOS/Android derlemesini kullanın.
+Kurulum internet gerektirir: Skia'nın kurulum betiği GitHub'dan native dosyalar indirir. `--ignore-scripts`
+kullanmayın.
 
-Kurulum internet gerektirir. Skia'nın kurulum betiği GitHub'dan native dosyalar indirir. Normal kurulumda `--ignore-scripts` kullanmayın.
+### Ortam değişkenleri
 
-## Ekran
+| Değişken                        | Değer                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`      | Web'deki `NEXT_PUBLIC_SUPABASE_URL`                                         |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Web'deki `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                    |
+| `EXPO_PUBLIC_API_BASE_URL`      | `https://www.chessvolt.com` (www, sonda `/` yok) ya da `http://<LAN-IP>:3000` |
 
-- Gerçek native satranç tahtası; dokunma ve sürükleme.
-- Aynı cihazda iki tarafı oynama; hamle geçerliliği, rok, geçerken alma ve terfi kütüphane tarafından yönetilir.
-- Hamle listesi, sıra/şah/mat/beraberlik durumu.
-- Art arda geri alma, tahtayı çevirme ve sıfırlama.
-- Seçilebilir FEN ve PGN metni.
+Başka gizli anahtar istemciye konmaz. `.env` git'e girmez.
 
-## Dosyalar ve veri akışı
+## Komutlar
 
-- `App.tsx`: ekran ve oyun controller'ı; kalıcı Chess örneği gerçek hamle geçmişinin sahibidir.
-- `src/components/VoltBoard.tsx`: tahta paketini saran bileşen.
-- `src/game.ts`: arayüzden bağımsız oyun durumu ve hamle yazımı.
+| Komut                | Ne yapar                                                                 |
+| -------------------- | ------------------------------------------------------------------------ |
+| `npm run typecheck`  | `tsc --noEmit`                                                           |
+| `npm run lint`       | ESLint (Expo config + Prettier uyumu)                                    |
+| `npm run format`     | Prettier (web'in import sıralaması, 120 karakter)                        |
+| `npm run colors`     | Web'in `app/globals.css` renklerini hex'e çevirip `src/theme/colors.ts`'e yazar |
 
-Kullanıcı hamlesi tahtada işlenir, `onMove` üzerinden controller'ın Chess örneğine aktarılır. Geri alma ve sıfırlamada controller güncellenip tahta FEN ile eşitlenir. Hamleden sonra sürekli `fen` prop'u güncellenmez.
+## Akış
 
-Paket 0.2.0 kaynak kodunda `undo()` FEN yeniden yüklediğinden kendi geçmişini temizliyor. Prototip bu metodu kullanmaz; controller'da `game.undo()` ve ardından `resetBoard(game.fen())` çağırır. Hamle listesi ve üç tekrar hesabı controller'ın geçmişinden gelir.
+- Oturum yok → `(auth)`: login, signup, forgot-password
+- Oturum var, `onboardingCompleted === false` → `onboarding`
+- Şifre sıfırlama linkiyle gelen oturum → `reset-password`
+- Aksi halde → `(tabs)`: Analyze, Volt Tracker, Profile
 
-İlk sürümde bot, Stockfish, oturum açma, kalıcı kayıt, dersler ve ok çizimi yok. Sonraki adım: bir FEN'den açılan tek bulmaca, doğru hamle kontrolü ve otomatik rakip cevabı.
+Yönlendirme `app/_layout.tsx` içindeki `Stack.Protected` guard'larıyla yapılır
+(`src/features/auth/utilities/get-app-route-state.ts`). E-posta onayı, şifre sıfırlama ve Google dönüşleri
+`chessvolt://auth/callback` adresine gelir.
 
-## Doğrulama
+## Notlar
 
-TypeScript kontrolü ve controller üzerinde art arda geri alma, FEN eşitliği, mat/geri alma, üç tekrar ve hamle numaraları kontrol edildi.
-
-Expo SDK bağımlılık eşleştirmesi yerel SDK manifestiyle geçti. Metro ile iOS ve Android JavaScript/Hermes paketleri başarıyla üretildi.
-
-Native simülatör/cihaz çalıştırma testi yapılmadı. Bu ortamda Skia native dosyalarının GitHub'dan indirilmesi ağ sınırına takıldı; yalnızca JavaScript doğrulaması için bağımlılıklar betikler atlanarak yüklendi. İndirilen projede normal `npm ci` kullanın.
-
-## Kaynaklar
-
-- https://github.com/enzomanuelmangano/react-native-chessboard
-- https://www.npmjs.com/package/react-native-chessboard/v/0.2.0
-- https://docs.expo.dev/versions/v55.0.0/sdk/skia/
-- https://docs.expo.dev/versions/v55.0.0/sdk/reanimated/
-- https://jhlywa.github.io/chess.js/
+- Tema: web gibi koyuya kilitli (`app.json` → `userInterfaceStyle: "dark"`). Açık palet `src/theme/colors.ts`'de hazır.
+- lucide ikonları tek tek import edilir (`lucide-react-native/icons/<ad>`); barrel import lint'te yasak, çünkü Metro
+  tree-shaking yapmıyor.
+- Tahta prototipi (react-native-chessboard 0.2.0) geliştirme modunda Profil → "Developer: open board sandbox"
+  altında duruyor. Faz 2'de oyun analizi ekranına taşınacak.

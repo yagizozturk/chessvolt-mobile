@@ -1,6 +1,6 @@
 # ChessVolt Mobile — Geçiş Planı (v1.0)
 
-> Durum: Faz 0 tamam, Faz 1 başlıyor · Son güncelleme: 24 Kasım 2026
+> Durum: Faz 0 tamam, Faz 1 kodu hazır (cihaz testi bekliyor) · Son güncelleme: 24 Kasım 2026
 > Web reposu: `yagizozturk/chessvolt.com` (Next.js 16, Supabase, Zustand, chess.js)
 > Mobil reposu: oluşturuldu (içinde basit bir tahta var)
 > API referansı: web reposunda `docs/mobile-api.md`
@@ -36,13 +36,13 @@
 
 ### Faz 1 — İskelet + Giriş + Onboarding + Profil (mobil repo)
 Prompt: `claude/prompts/faz-1-mobile-agent.md`
-- [ ] Mevcut projenin incelenmesi (Expo/SDK/New Arch/dev build/tahta kütüphanesi).
-- [ ] Expo Router iskeleti: `(auth)`, `onboarding`, `(tabs)` (Analysis, Tracker, Profile).
-- [ ] Tema: web'deki `oklch` renkleri hex'e çevrilerek, açık/koyu.
-- [ ] API istemcisi: Bearer, 401'de bir kez refresh + tekrar, `ApiResponse<T>`, tipler `src/api/types`.
-- [ ] Supabase auth: e-posta/şifre, şifre sıfırlama (deep link), Google, **Sign in with Apple**.
-- [ ] Onboarding (web'deki `features/onboarding` ile aynı adımlar).
-- [ ] Profil: ad, platform kullanıcı adları, rating gösterimi, ses ayarı (cihazda), çıkış, **hesap silme**.
+- [x] Mevcut projenin incelenmesi (Expo/SDK/New Arch/dev build/tahta kütüphanesi).
+- [x] Expo Router iskeleti: `(auth)`, `onboarding`, `(tabs)` (Analysis, Tracker, Profile).
+- [x] Tema: web'deki `oklch` renkleri hex'e çevrilerek, açık/koyu. (Uygulama web gibi koyuya kilitli; `npm run colors`.)
+- [x] API istemcisi: Bearer, 401'de bir kez refresh + tekrar, `ApiResponse<T>`, tipler `src/api/types`.
+- [x] Supabase auth: e-posta/şifre, şifre sıfırlama (deep link), Google, **Sign in with Apple**. _(kod hazır; cihazda test bekliyor)_
+- [x] Onboarding (web'deki `features/onboarding` ile aynı adımlar). _(kod hazır; cihazda test bekliyor)_
+- [x] Profil: ad, platform kullanıcı adları, rating gösterimi, ses ayarı (cihazda), çıkış, **hesap silme**. _(kod hazır; cihazda test bekliyor)_
 - **Bitti sayılır:** Gerçek cihazda kayıt/giriş, onboarding ve profil düzenleme çalışıyor; değişiklikler web'de görünüyor.
 
 ### Faz 2 — Oyun Analizi
