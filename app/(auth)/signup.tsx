@@ -11,6 +11,7 @@ import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
+import { SocialSignIn } from "@/features/auth/components/social-sign-in";
 import { TERMS_URL } from "@/features/auth/constants/auth-redirects";
 import { signUpWithEmail } from "@/features/auth/services/auth-actions";
 import {
@@ -31,6 +32,7 @@ export default function SignupScreen() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [socialBusy, setSocialBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
@@ -166,10 +168,11 @@ export default function SignupScreen() {
                 variant="volt"
                 label="Create Account"
                 loading={loading}
-                disabled={!acceptedTerms}
+                disabled={!acceptedTerms || socialBusy}
                 onPress={handleSubmit}
                 fullWidth
               />
+              <SocialSignIn mode="signup" disabled={loading} onBusyChange={setSocialBusy} onError={setError} />
             </View>
             <AuthFooterLink prompt="Already have an account?" label="Sign in" href="/login" />
           </FieldGroup>

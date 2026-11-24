@@ -10,6 +10,7 @@ import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooterLink } from "@/features/auth/components/auth-footer-link";
+import { SocialSignIn } from "@/features/auth/components/social-sign-in";
 import { signInWithEmail } from "@/features/auth/services/auth-actions";
 import { isValidEmail } from "@/shared/utils/validation";
 import { webColors } from "@/theme";
@@ -20,6 +21,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [socialBusy, setSocialBusy] = useState(false);
   const passwordRef = useRef<TextInput>(null);
 
   async function handleSubmit() {
@@ -83,7 +85,15 @@ export default function LoginScreen() {
             />
           </Field>
           <View style={styles.actions}>
-            <Button variant="volt" label="Login" loading={loading} onPress={handleSubmit} fullWidth />
+            <Button
+              variant="volt"
+              label="Login"
+              loading={loading}
+              disabled={socialBusy}
+              onPress={handleSubmit}
+              fullWidth
+            />
+            <SocialSignIn mode="signin" disabled={loading} onBusyChange={setSocialBusy} onError={setError} />
             <AuthFooterLink prompt="Don't have an account?" label="Sign up" href="/signup" />
           </View>
         </FieldGroup>
