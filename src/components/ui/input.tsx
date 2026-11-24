@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     backgroundColor: withAlpha(colors.input, 0.075),
     paddingHorizontal: 14,
     color: colors.foreground,
-    fontFamily: fontFamily.sans,
+    fontFamily: fontFamily.regular,
     fontSize: fontSize.base,
   },
   invalid: { borderColor: withAlpha(colors.destructive, 0.5) },

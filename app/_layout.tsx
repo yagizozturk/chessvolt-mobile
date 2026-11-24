@@ -1,3 +1,4 @@
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -6,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useAppRouteState } from "@/features/auth/utilities/use-app-route-state";
 import { useAuthBootstrap } from "@/features/auth/utilities/use-auth-bootstrap";
 import { colors } from "@/theme";
+import { appFonts } from "@/theme/fonts";
 
 // ================================================================================================
 // Yönlendirme Stack.Protected guard'larıyla yapılır. Bir guard false olunca o ekranlar geçmişten
@@ -15,6 +17,10 @@ import { colors } from "@/theme";
 export default function RootLayout() {
   useAuthBootstrap();
   const routeState = useAppRouteState();
+  const [fontsLoaded, fontError] = useFonts(appFonts);
+
+  // Fontlar yerel dosyadan birkaç ms içinde yüklenir; o arada app.json backgroundColor görünür.
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

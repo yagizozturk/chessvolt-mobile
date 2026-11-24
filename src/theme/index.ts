@@ -1,6 +1,6 @@
 import { type ThemeColors, darkColors, lightColors } from "@/theme/colors";
 
-export { fontFamily, fontSize, radius, spacing, webColors } from "@/theme/tokens";
+export { fontFamily, fontFamilyForWeight, fontSize, radius, spacing, webColors } from "@/theme/tokens";
 export type { ThemeColors } from "@/theme/colors";
 
 // ================================================================================================

@@ -1,3 +1,5 @@
+import type { TextStyle } from "react-native";
+
 // ================================================================================================
 // globals.css dışındaki web stil değerleri: Tailwind radius ölçeği (--radius: 0.625rem = 10px),
 // components/ui/button.tsx içindeki volt buton renkleri ve auth formlarındaki sabit renkler.
@@ -36,10 +38,37 @@ export const fontSize = {
   "3xl": 30,
 } as const;
 
-// Web: Outfit (next/font/google). Mobilde şimdilik sistem fontu; Outfit eklenirse burası değişir.
+// Web: Outfit (next/font/google). Özel fontta her ağırlık ayrı bir ailedir; fontWeight yerine
+// fontFamilyForWeight kullanılır (Text bileşeni bunu otomatik yapar). Yüklenen dosyalar: src/theme/fonts.ts
 export const fontFamily = {
-  sans: undefined as string | undefined,
+  regular: "Outfit_400Regular",
+  medium: "Outfit_500Medium",
+  semibold: "Outfit_600SemiBold",
+  bold: "Outfit_700Bold",
 } as const;
+
+const NAMED_WEIGHTS: Record<string, number> = {
+  normal: 400,
+  bold: 700,
+  ultralight: 100,
+  thin: 100,
+  light: 300,
+  regular: 400,
+  condensed: 400,
+  medium: 500,
+  semibold: 600,
+  condensedBold: 700,
+  heavy: 800,
+  black: 900,
+};
+
+export function fontFamilyForWeight(weight: TextStyle["fontWeight"]): string {
+  const numeric = weight === undefined ? 400 : (NAMED_WEIGHTS[String(weight)] ?? Number(weight));
+  if (numeric >= 700) return fontFamily.bold;
+  if (numeric >= 600) return fontFamily.semibold;
+  if (numeric >= 500) return fontFamily.medium;
+  return fontFamily.regular;
+}
 
 export const webColors = {
   /** volt varyantının alt gölgesi: shadow-[0_5px_0_#bc8a00] */

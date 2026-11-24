@@ -55,6 +55,7 @@ Yönlendirme `app/_layout.tsx` içindeki `Stack.Protected` guard'larıyla yapıl
 
 ## Notlar
 
+- Font: Outfit (web ile aynı), `src/theme/fonts.ts`. `Text` bileşeni `fontWeight` değerini Outfit ailesine çevirir.
 - Tema: web gibi koyuya kilitli (`app.json` → `userInterfaceStyle: "dark"`). Açık palet `src/theme/colors.ts`'de hazır.
 - lucide ikonları tek tek import edilir (`lucide-react-native/icons/<ad>`); barrel import lint'te yasak, çünkü Metro
   tree-shaking yapmıyor.
