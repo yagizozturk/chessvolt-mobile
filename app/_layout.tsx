@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useAppRouteState } from "@/features/auth/utilities/use-app-route-state";
+import { colors } from "@/theme";
 
 // ================================================================================================
 // Yönlendirme Stack.Protected guard'larıyla yapılır. Bir guard false olunca o ekranlar geçmişten
@@ -17,7 +18,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Protected guard={routeState === "app"}>
             <Stack.Screen name="(tabs)" />
             <Stack.Protected guard={__DEV__}>

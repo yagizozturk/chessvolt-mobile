@@ -1,6 +1,8 @@
 import { Tabs } from "expo-router";
 import { Image, type ImageSourcePropType } from "react-native";
 
+import { colors } from "@/theme";
+
 // Web kenar çubuğundaki ikonlar (public/images/icons/*.png).
 function TabIcon({ source, focused }: { source: ImageSourcePropType; focused: boolean }) {
   return <Image source={source} style={{ width: 28, height: 28, opacity: focused ? 1 : 0.5 }} />;
@@ -8,7 +10,15 @@ function TabIcon({ source, focused }: { source: ImageSourcePropType; focused: bo
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: colors.background },
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarActiveTintColor: colors.foreground,
+        tabBarInactiveTintColor: colors.mutedForeground,
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{

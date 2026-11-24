@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "colors": "node scripts/convert-web-colors.mjs && prettier --write src/theme/colors.ts"
   },
   "dependencies": {
     "@shopify/react-native-skia": "2.4.18",
