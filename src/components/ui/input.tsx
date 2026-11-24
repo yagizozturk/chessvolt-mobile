@@ -1,4 +1,5 @@
-import { EyeIcon, EyeOffIcon } from "lucide-react-native";
+import EyeIcon from "lucide-react-native/icons/eye";
+import EyeOffIcon from "lucide-react-native/icons/eye-off";
 import { forwardRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from "react-native";
 

@@ -13,6 +13,15 @@ module.exports = defineConfig([
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
+      // Metro tree-shaking yapmıyor; barrel import tüm lucide ikonlarını (~2.400) bundle'a ekler.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "lucide-react-native", message: "Import icons one by one: lucide-react-native/icons/<name>." },
+          ],
+        },
+      ],
     },
   },
 ]);

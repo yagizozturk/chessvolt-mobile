@@ -1,6 +1,78 @@
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-// chessvolt://auth/callback: OAuth, e-posta onayı ve şifre sıfırlama linkleri buraya döner.
+import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
+import { Screen } from "@/components/ui/screen";
+import { Text } from "@/components/ui/text";
+import { exchangeAuthCode, verifyEmailOtp } from "@/features/auth/services/auth-actions";
+import { colors } from "@/theme";
+
+// ================================================================================================
+// chessvolt://auth/callback: e-posta onayı, şifre sıfırlama ve OAuth dönüşleri.
+// Web'deki app/(auth)/auth/callback/route.ts karşılığı. Kod oturuma çevrilir; sonra "/" açılır ve
+// root layout'taki guard'lar doğru ekranı seçer (sıfırlama linki → reset-password).
+// ================================================================================================
+type CallbackParams = {
+  code?: string;
+  token_hash?: string;
+  type?: string;
+  error?: string;
+  error_description?: string;
+};
+
 export default function AuthCallbackScreen() {
-  return <PlaceholderScreen title="Signing you in…" />;
+  const params = useLocalSearchParams<CallbackParams>();
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      if (params.error || params.error_description) {
+        setError(params.error_description ?? params.error ?? "Sign-in failed.");
+        return;
+      }
+
+      const result = params.code
+        ? await exchangeAuthCode(params.code)
+        : params.token_hash && params.type
+          ? await verifyEmailOtp(params.token_hash, params.type as EmailOtpType)
+          : { ok: false as const, error: "This link is invalid or has expired." };
+
+      if (cancelled) return;
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.replace("/");
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [params.code, params.token_hash, params.type, params.error, params.error_description]);
+
+  if (error) {
+    return (
+      <Screen contentStyle={styles.content}>
+        <Text variant="heading">Link invalid or expired</Text>
+        <Message tone="error">{error}</Message>
+        <Button variant="volt" label="Back to login" onPress={() => router.replace("/")} fullWidth />
+      </Screen>
+    );
+  }
+
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator color={colors.primary} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  content: { justifyContent: "center", gap: 16 },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+});

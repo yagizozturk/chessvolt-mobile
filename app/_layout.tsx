@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useAppRouteState } from "@/features/auth/utilities/use-app-route-state";
+import { useAuthBootstrap } from "@/features/auth/utilities/use-auth-bootstrap";
 import { colors } from "@/theme";
 
 // ================================================================================================
@@ -12,6 +13,7 @@ import { colors } from "@/theme";
 // auth/callback her zaman açık: OAuth ve e-posta linkleri (chessvolt://auth/callback) oraya düşer.
 // ================================================================================================
 export default function RootLayout() {
+  useAuthBootstrap();
   const routeState = useAppRouteState();
 
   return (

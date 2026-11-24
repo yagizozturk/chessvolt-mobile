@@ -1,22 +1,30 @@
+import type { Session } from "@supabase/supabase-js";
 import { create } from "zustand";
 
 // ================================================================================================
-// Oturum durumu. Supabase bağlanınca (Faz 1 / Commit 4) session burada tutulacak.
-// "initializing": kalıcı depodaki oturum henüz okunmadı.
+// Oturum durumu. Tek yazar: auth-session.ts içindeki onAuthStateChange dinleyicisi.
+// "initializing": kalıcı depodaki oturum henüz okunmadı (INITIAL_SESSION bekleniyor).
 // isPasswordRecovery: şifre sıfırlama linkiyle açılan oturum; kullanıcı yeni şifre ekranına gider.
 // ================================================================================================
 export type AuthStatus = "initializing" | "signed-out" | "signed-in";
 
 type AuthStore = {
   status: AuthStatus;
+  session: Session | null;
   isPasswordRecovery: boolean;
-  setStatus: (status: AuthStatus) => void;
-  setPasswordRecovery: (isPasswordRecovery: boolean) => void;
+  setSignedIn: (session: Session, options?: { passwordRecovery?: boolean }) => void;
+  setSignedOut: () => void;
 };
 
 export const useAuthStore = create<AuthStore>()((set) => ({
-  status: "signed-out",
+  status: "initializing",
+  session: null,
   isPasswordRecovery: false,
-  setStatus: (status) => set({ status }),
-  setPasswordRecovery: (isPasswordRecovery) => set({ isPasswordRecovery }),
+  setSignedIn: (session, options) =>
+    set((state) => ({
+      status: "signed-in",
+      session,
+      isPasswordRecovery: options?.passwordRecovery ?? state.isPasswordRecovery,
+    })),
+  setSignedOut: () => set({ status: "signed-out", session: null, isPasswordRecovery: false }),
 }));
