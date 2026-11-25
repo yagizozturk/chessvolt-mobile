@@ -8,7 +8,7 @@ import { colors, fontSize, radius, webColors, withAlpha } from "@/theme";
 // Web: components/ui/button.tsx. volt / voltMuted: büyük harf, kalın, altta 5px "basılabilir" gölge;
 // basınca gölge kaybolur ve buton 2px iner. Diğer varyantlar shadcn karşılıkları.
 // ================================================================================================
-type ButtonVariant = "volt" | "voltMuted" | "voltIcon" | "destructive" | "outline" | "ghost" | "link";
+type ButtonVariant = "volt" | "voltGreen" | "voltMuted" | "voltIcon" | "destructive" | "outline" | "ghost" | "link";
 
 type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   variant?: ButtonVariant;
@@ -31,6 +31,13 @@ const VARIANTS: Record<ButtonVariant, VariantStyle> = {
     face: { backgroundColor: colors.primary },
     textColor: webColors.white,
     shadow: webColors.voltShadow,
+    depth: 5,
+    uppercase: true,
+  },
+  voltGreen: {
+    face: { backgroundColor: webColors.voltGreen },
+    textColor: webColors.white,
+    shadow: webColors.voltGreenShadow,
     depth: 5,
     uppercase: true,
   },
@@ -79,7 +86,7 @@ export function Button({
 }: ButtonProps) {
   const v = VARIANTS[variant];
   const isDisabled = disabled || loading;
-  const isVolt = variant === "volt" || variant === "voltMuted" || variant === "voltIcon";
+  const isVolt = variant === "volt" || variant === "voltGreen" || variant === "voltMuted" || variant === "voltIcon";
   const borderRadius = isVolt ? radius.xl : radius["4xl"];
   const iconOnly = !label && children !== undefined;
 

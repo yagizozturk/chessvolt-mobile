@@ -87,4 +87,12 @@ export const webColors = {
   /** başarı mesajları: text-green-400 (dark), bg-green-500/10 */
   successText: "#05df72",
   successBackground: "#00c9501a",
+  /** Kart rozetlerindeki ikon renkleri (text-*-500) ve ilerleme/istatistik renkleri */
+  red500: "#fb2c36",
+  red400: "#ff6467",
+  blue500: "#2b7fff",
+  emerald500: "#00bc7d",
+  green500: "#00c950",
+  sky500: "#00a6f4",
+  rose500: "#ff2056",
 } as const;
