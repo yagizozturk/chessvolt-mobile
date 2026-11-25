@@ -1,4 +1,3 @@
-import { Link } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -105,12 +104,6 @@ export default function ProfileScreen() {
             <ProfileDeleteAccountButton />
           </CardContent>
         </Card>
-
-        {__DEV__ ? (
-          <Link href="/sandbox" style={styles.devLink}>
-            <Text variant="muted">Developer: open board sandbox</Text>
-          </Link>
-        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -139,5 +132,4 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   badgeText: { fontSize: fontSize.xs, fontWeight: "500", color: colors.secondaryForeground },
-  devLink: { alignSelf: "center", textDecorationLine: "underline" },
 });

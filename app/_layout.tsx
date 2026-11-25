@@ -29,9 +29,6 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Protected guard={routeState === "app"}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Protected guard={__DEV__}>
-              <Stack.Screen name="sandbox" />
-            </Stack.Protected>
           </Stack.Protected>
 
           <Stack.Protected guard={routeState === "onboarding"}>
