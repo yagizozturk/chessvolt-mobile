@@ -99,7 +99,7 @@ export const VoltBoard = forwardRef<VoltBoardHandle, VoltBoardProps>(
     const currentFenRef = useRef(fen);
     const [selected, setSelected] = useState<Square | null>(null);
 
-    // Kare başına tek işaret (öncelik sırasına göre); seçili kare en düşük öncelikte.
+    // Kare başına tek işaret (MARK_PRIORITY sırasına göre).
     const toneBySquare = useMemo(() => {
       const all: BoardMark[] = selected ? [...marks, { square: selected, tone: "selected" }] : marks;
       const result = new Map<Square, BoardMark>();

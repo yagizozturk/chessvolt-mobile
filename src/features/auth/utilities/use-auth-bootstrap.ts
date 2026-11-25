@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { startAuthSession } from "@/features/auth/services/auth-session";
 import { useAuthStore } from "@/features/auth/store/auth-store";
+import { usePlatformGamesStore } from "@/features/game-analysis/store/platform-games-store";
 import { loadProfile } from "@/features/profile/services/profile-service";
 import { useProfileStore } from "@/features/profile/store/profile-store";
 
@@ -22,6 +23,7 @@ export function useAuthBootstrap() {
     if (authStatus === "signed-out") {
       loadedForUserId.current = null;
       useProfileStore.getState().reset();
+      usePlatformGamesStore.getState().reset();
       return;
     }
     if (authStatus !== "signed-in" || isPasswordRecovery || !userId) return;
@@ -29,6 +31,7 @@ export function useAuthBootstrap() {
 
     loadedForUserId.current = userId;
     useProfileStore.getState().reset();
+    usePlatformGamesStore.getState().reset();
     void loadProfile();
   }, [authStatus, isPasswordRecovery, userId]);
 }

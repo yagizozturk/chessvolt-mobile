@@ -1,6 +1,6 @@
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { GameListScreen } from "@/features/game-analysis/components/game-list-screen";
 
-// Analyze sekmesi. Faz 2'de oyun analizi.
+// Analyze sekmesi: bağlı Chess.com / Lichess hesaplarının son oyunları.
 export default function AnalyzeScreen() {
-  return <PlaceholderScreen title="Analyze" description="Game analysis is coming in the next phase." />;
+  return <GameListScreen />;
 }

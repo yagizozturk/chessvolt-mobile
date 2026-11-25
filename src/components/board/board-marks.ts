@@ -35,12 +35,12 @@ export const MARK_PRIORITY: BoardMarkTone[] = [
   "correct",
   "wrong",
   "alternative",
+  "selected",
+  "hint",
   "blunder",
   "miss",
   "mistake",
-  "hint",
   "played",
-  "selected",
 ];
 
 export const MARK_ICONS: Partial<Record<BoardMarkTone, ImageSourcePropType>> = {
