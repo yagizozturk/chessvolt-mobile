@@ -41,6 +41,8 @@ Başka gizli anahtar istemciye konmaz. `.env` git'e girmez.
 | `npm run lint`       | ESLint (Expo config + Prettier uyumu)                                    |
 | `npm run format`     | Prettier (web'in import sıralaması, 120 karakter)                        |
 | `npm run colors`     | Web'in `app/globals.css` renklerini hex'e çevirip `src/theme/colors.ts`'e yazar |
+| `npm test`           | Jest (jest-expo): motor ve analiz algoritması birim testleri (sahte motorla) |
+| `npm run engine:copy` | Web'in `public/stockfish/` dosyalarını (Stockfish 19 lite WASM + yükleyici) uygulamaya kopyalar |
 
 ## Akış
 
@@ -48,6 +50,7 @@ Başka gizli anahtar istemciye konmaz. `.env` git'e girmez.
 - Oturum var, `onboardingCompleted === false` → `onboarding`
 - Şifre sıfırlama linkiyle gelen oturum → `reset-password`
 - Aksi halde → `(tabs)`: Analyze, Volt Tracker, Profile
+- Oyun analizi ve hata çözme: `game-analysis/[gameId]` (`?mistakeId=` o hatayla başlar, `?from=tracker`)
 
 Yönlendirme `app/_layout.tsx` içindeki `Stack.Protected` guard'larıyla yapılır
 (`src/features/auth/utilities/get-app-route-state.ts`). E-posta onayı, şifre sıfırlama ve Google dönüşleri
@@ -59,5 +62,19 @@ Yönlendirme `app/_layout.tsx` içindeki `Stack.Protected` guard'larıyla yapıl
 - Tema: web gibi koyuya kilitli (`app.json` → `userInterfaceStyle: "dark"`). Açık palet `src/theme/colors.ts`'de hazır.
 - lucide ikonları tek tek import edilir (`lucide-react-native/icons/<ad>`); barrel import lint'te yasak, çünkü Metro
   tree-shaking yapmıyor.
-- Tahta prototipi (react-native-chessboard 0.2.0) geliştirme modunda Profil → "Developer: open board sandbox"
-  altında duruyor. Faz 2'de oyun analizi ekranına taşınacak.
+- Tahta: `src/components/board/volt-board.tsx` (react-native-chessboard; paket sınırı bu dosya). Oklar v1.0'da yok;
+  ipucu ve oynanan hamle kareler boyanarak gösterilir.
+
+## Analiz motoru
+
+Web'in Stockfish 19 lite (tek thread) WASM'ı, gizli bir WebView'da (`src/engine/`). Dosyalar uygulama paketinden
+yüklenir, internetten değil; web'deki dosyalar değişirse `npm run engine:copy`. Ekranlar motoru sadece
+`AnalysisEngine` arayüzüyle kullanır. Analiz algoritması ve ayarları web'le aynı
+(`src/features/game-analysis/utilities/analyze-pgn-with-stockfish.ts`).
+
+- Motor ilk analizde başlar (WebView o zaman yüklenir), analiz bitince ya da ekrandan çıkınca kapanır.
+- Analiz sırasında ekran kapanmaz. Uygulama arka plana geçince arama durur; dönünce aynı pozisyon baştan aranır ve
+  analiz kaldığı yerden sürer. Zaman aşımları sadece ön planda geçen süreyi sayar.
+- Sistem WebView'ı kapatırsa analiz hata mesajıyla biter ve tekrar başlatılabilir.
+
+Karar ve ölçümler: `spike/engine` branch'i, `docs/engine-spike.md`.

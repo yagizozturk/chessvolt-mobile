@@ -1,6 +1,6 @@
 # ChessVolt Mobile — Geçiş Planı (v1.0)
 
-> Durum: Faz 0 tamam, Faz 1 kodu hazır (cihaz testi bekliyor) · Son güncelleme: 24 Kasım 2026
+> Durum: Faz 0 tamam; Faz 1, 2 ve 3 kodu main'de (gerçek cihaz testi Faz 4 öncesi toplu yapılacak) · Son güncelleme: 25 Kasım 2026
 > Web reposu: `yagizozturk/chessvolt.com` (Next.js 16, Supabase, Zustand, chess.js)
 > Mobil reposu: oluşturuldu (içinde basit bir tahta var)
 > API referansı: web reposunda `docs/mobile-api.md`
@@ -15,7 +15,7 @@
 | Veri erişimi | Mobil **sadece web'in API route'larıyla** (`/http/...`) konuşur. Supabase yalnızca auth/oturum için kullanılır. İş mantığı web'de kalır. |
 | Paylaşılan kod | Saf TS modülleri mobile **kopyalanır**: `lib/chess/*`, `components/calculator/*/*.ts`, ilgili tipler, `get-critical-moments`, `lib/engine/parse-engine.ts`, `lib/engine/engine-score.ts`. |
 | Tahta | `react-native-chessboard` (enzomanuelmangano) v2: Skia 2 + Reanimated 4 + Gesture Handler. Ok desteği yok; v1.0'da gerekmiyor. |
-| Analiz motoru | **Stockfish cihazda** (native modül). Sunucu oyun analizi yapmıyor: chess-api.com yolu web'den kaldırıldı (web hiç kullanmıyordu, denemelerde 504 veriyordu). Sonuç `POST /http/game-analysis/analyze-game/stockfish` ile kaydedilir. |
+| Analiz motoru | **Stockfish cihazda, gizli bir WebView'da: web'in Stockfish 19 lite (tek thread) WASM'ı**, uygulama paketinden. Native aday (dawikk-stockfish) kullanılmıyor: WebView web'le birebir aynı sonucu veriyor, simülatörde native'den yavaş değil, uygulamaya ~2 MB ekliyor, 94 MB ağ indirmesi ve yama gerektirmiyor (spike: `spike/engine`, `docs/engine-spike.md`). Sunucu oyun analizi yapmıyor: chess-api.com yolu web'den kaldırıldı. Sonuç `POST /http/game-analysis/analyze-game/stockfish` ile kaydedilir. |
 | Rating | Sunucu tek yazar. Sadece puzzle denemeleri rating'i değiştirir; oyun hataları değiştirmez. Mobilde rating sadece gösterilir. |
 | Volt Coach | v1.0'da sadece yazılı. TTS yok. |
 | v1.0 kapsamı | Giriş + Onboarding + Profil + **Oyun Analizi** + **Volt Tracker (sadece oyun hataları)** |
@@ -48,26 +48,26 @@ Prompt: `claude/prompts/faz-1-mobile-agent.md`
 ### Faz 2 — Oyun Analizi
 **2a. Motor spike'ı (önce bu, en büyük risk):**
 - [ ] Aday native paketleri dev build'de dene: `dawikk-stockfish` (iOS+Android, SF17, MultiPV) ve `@uzigogetta/react-native-stockfish-jsi` (JSI, iOS+Android).
-- [ ] Kriterler: iOS ve Android'de çalışıyor mu · MultiPV var mı · orta seviye bir Android telefonda 40 hamlelik bir oyunun tam analiz süresi · uygulama boyutuna etkisi (NNUE dosyaları) · bakım durumu.
-- [ ] **Lisans kontrolü:** Stockfish GPLv3 (bkz. Riskler).
-- [ ] Karar: hazır native paket / kendi Expo modülümüz (Stockfish C++ + Expo Modules) / son çare olarak sunucu tarafı Stockfish (web'de yeni iş, ayrı karar).
+- [x] Kriterler: iOS ve Android'de çalışıyor mu · MultiPV var mı · orta seviye bir Android telefonda 40 hamlelik bir oyunun tam analiz süresi · uygulama boyutuna etkisi (NNUE dosyaları) · bakım durumu. _(Simülatör ölçümleri ve boyut spike raporunda. Orta seviye Android'de süre ölçümü Faz 4 öncesi toplu cihaz testinde.)_
+- [x] **Lisans kontrolü:** Stockfish GPLv3 (bkz. Riskler). _(Durum tespiti spike raporu Bölüm 8'de; hukuki görüş yayın öncesi alınacak, Riskler 1.)_
+- [x] Karar: hazır native paket / kendi Expo modülümüz (Stockfish C++ + Expo Modules) / son çare olarak sunucu tarafı Stockfish (web'de yeni iş, ayrı karar). _(**WebView + web'in WASM'ı**; native paket yok. Bkz. Alınan kararlar.)_
 
 **2b. Ekranlar:**
-- [ ] `AnalysisEngine` arayüzü + native implementasyon. Ekranlar motoru bilmez; ileride motor değişirse ekranlar etkilenmez.
-- [ ] `analyze-pgn-with-stockfish.ts` algoritmasını mobile taşı (scan / verify / alternative). Mobil için süre/depth ayarları ayrıca belirlenebilir.
-- [ ] Analiz ilerleme göstergesi + iptal; uygulama arka plana geçerse davranış.
-- [ ] Oyun listesi: chess.com ve lichess (kullanıcı adları profilden).
-- [ ] Önce `GET /http/game-analysis/{gameId}`; `null` ise cihazda analiz → `POST /http/game-analysis/analyze-game/stockfish` (`username` her zaman gönderilir).
-- [ ] Tahta entegrasyonu (react-native-chessboard): oyuncu rengine göre yön, highlight, terfi.
-- [ ] Hata çözme ekranı (`game-analysis-controller.tsx` referans): stepper, ipucu (`MAX_HINT_COUNT`), `alternativeUci` kabulü, doğru/yanlış geri bildirimi, streak, tamamlama diyaloğu, attempt akışı, favori butonu.
-- [ ] Yazılı Volt Coach kartı.
-- **Bitti sayılır:** chess.com/lichess oyunumu seçip cihazda analiz ettirip hatalarımı çözebiliyorum; web'de de aynı analiz görünüyor.
+- [x] `AnalysisEngine` arayüzü + WebView implementasyonu (`src/engine/`). Ekranlar motoru bilmez; ileride motor değişirse ekranlar etkilenmez.
+- [x] `analyze-pgn-with-stockfish.ts` algoritmasını mobile taşı (scan / verify / alternative). _(Ayarlar web'le aynı; birim testleri sahte motorla.)_
+- [x] Analiz ilerleme göstergesi + iptal; uygulama arka plana geçerse davranış. _(Hamle X / Y, kalan süre tahmini; arka planda arama durur, dönünce kaldığı yerden sürer; WebView kapanırsa mesaj + tekrar başlat.)_
+- [x] Oyun listesi: chess.com ve lichess (kullanıcı adları profilden).
+- [x] Önce `GET /http/game-analysis/{gameId}`; `null` ise cihazda analiz → `POST /http/game-analysis/analyze-game/stockfish` (`username` her zaman gönderilir).
+- [x] Tahta entegrasyonu (react-native-chessboard): oyuncu rengine göre yön, highlight, terfi. _(+ hamle sesleri ve hafif titreşim)_
+- [x] Hata çözme ekranı (`game-analysis-controller.tsx` referans): stepper, ipucu (`MAX_HINT_COUNT`), `alternativeUci` kabulü, doğru/yanlış geri bildirimi, streak, tamamlama diyaloğu, attempt akışı, favori butonu.
+- [x] Yazılı Volt Coach kartı.
+- **Bitti sayılır:** chess.com/lichess oyunumu seçip cihazda analiz ettirip hatalarımı çözebiliyorum; web'de de aynı analiz görünüyor. _(iOS simülatöründe doğrulandı; gerçek cihaz testi bekliyor.)_
 
 ### Faz 3 — Volt Tracker
-- [ ] `GET /http/volt-tracker?type=mistake`: liste, arama, sıralama, görünüm filtreleri.
-- [ ] Volt skorları (yanıttaki `volt` alanı; hesaplayıcı kopyası sadece gerekirse).
-- [ ] Bir hataya tıklayınca tekrar çözme ekranı (Faz 2'deki bileşen); attempt akışı `mobile-api.md` → "Practicing a mistake".
-- [ ] Puzzle/açılış sekmeleri gizli ya da "yakında".
+- [x] `GET /http/volt-tracker?type=mistake`: liste, arama, sıralama, görünüm filtreleri. _(Görünüm filtresi sadece kategoriler arasında geçiş yaptığı ve v1.0'da tek kategori olduğu için yok.)_
+- [x] Volt skorları (yanıttaki `volt` alanı; hesaplayıcı kopyası gerekmedi).
+- [x] Bir hataya tıklayınca tekrar çözme ekranı (Faz 2'deki bileşen); attempt akışı `mobile-api.md` → "Practicing a mistake".
+- [x] Puzzle/açılış sekmeleri gizli ya da "yakında". _(Gizli.)_
 
 ### Faz 4 — Mağaza
 - [ ] İkon, splash, uygulama adı, bundle id.
@@ -78,8 +78,8 @@ Prompt: `claude/prompts/faz-1-mobile-agent.md`
 
 ## 3. Riskler ve açık sorular
 1. **Stockfish GPLv3 lisansı:** Stockfish'i uygulamanın içine gömüp dağıtmak, GPL kapsamında uygulamanın kaynak kodunu da açma yükümlülüğü doğurabilir. Stockfish ekibi bu konuda geçmişte hukuki adım attı. Web reposunun public olması bir avantaj olabilir. Yayından önce netleştirilmeli.
-2. **Yedek motor yok.** chess-api.com yolu kaldırıldı. Native paketler çalışmazsa seçenekler: kendi Expo modülümüz ya da sunucu tarafı Stockfish (ayrı sunucu + kuyruk; maliyet ve iş).
-3. **Native Stockfish paketleri genç ve küçük projeler.** Spike sonucu belirleyici.
-4. **Analiz süresi ve pil:** Web ayarları (depth 14/20, 3–8 sn) telefonda uzun sürebilir.
+2. **Yedek motor yok.** chess-api.com yolu kaldırıldı. Motor WebView'da; sistem WebView'ı kapatırsa analiz tekrar başlatılır. Gerekirse seçenekler: native Stockfish (lite ağ için stockfish.js kaynağını derlemek, ~3–5 gün) ya da sunucu tarafı Stockfish.
+3. ~~**Native Stockfish paketleri genç ve küçük projeler.**~~ WebView seçildiği için native paket kullanılmıyor.
+4. **Analiz süresi ve pil:** Web ayarları (depth 14/20, 3–8 sn) telefonda uzun sürebilir. Simülatörde (Mac işlemcisi) 27 hamlelik oyun yaklaşık yarım dakika; orta seviye Android'de ölçülmedi (Faz 4 öncesi cihaz testi). Analiz arka planda ilerlemez (iOS süreci askıya alır).
 5. **Web ile tutarlılık:** Kopyalanan saf modüller web'de değişirse mobil geride kalır. Kopyalanan dosyaların başında kaynak yolu tutulur.
 6. **Yeni migration'lar:** Web'de ileride eklenen migration'lar prod'a elle uygulanıyor; kod deploy'u ile migration arasında kopukluk olursa canlı site bozulabilir. Sıra: önce migration, sonra kod.
