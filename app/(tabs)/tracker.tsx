@@ -1,6 +1,6 @@
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { VoltTrackerScreen } from "@/features/volt-tracker/components/volt-tracker-screen";
 
-// Volt Tracker sekmesi. Faz 3.
+// Volt Tracker sekmesi: favorilere eklenen oyun hataları ve Volt skorları.
 export default function TrackerScreen() {
-  return <PlaceholderScreen title="Volt Tracker" description="Volt Tracker is coming soon." />;
+  return <VoltTrackerScreen />;
 }
