@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.chessvolt.app",
+      "appleTeamId": "5BT78DKP25",
       "usesAppleSignIn": true
     },
     "android": {
