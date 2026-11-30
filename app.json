@@ -3,17 +3,22 @@
     "name": "ChessVolt",
     "slug": "chessvolt-mobile",
     "scheme": "chessvolt",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/images/app/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.chessvolt.app",
       "appleTeamId": "5BT78DKP25",
       "usesAppleSignIn": true
     },
     "android": {
-      "package": "com.chessvolt.app"
+      "package": "com.chessvolt.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/app/adaptive-icon.png",
+        "backgroundColor": "#09090b"
+      }
     },
     "plugins": [
       "expo-router",
@@ -27,6 +32,15 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/app/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#09090b"
         }
       ]
     ],
