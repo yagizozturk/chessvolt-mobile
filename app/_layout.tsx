@@ -47,6 +47,7 @@ export default function RootLayout() {
           <Stack.Protected guard={routeState === "app"}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="game-analysis/[gameId]" />
+            <Stack.Screen name="licenses" />
           </Stack.Protected>
 
           <Stack.Protected guard={routeState === "onboarding"}>

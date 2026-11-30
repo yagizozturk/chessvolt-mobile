@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Message } from "@/components/ui/message";
 import { Text } from "@/components/ui/text";
+import { AboutCard } from "@/features/about/components/about-card";
 import { ProfileDeleteAccountButton } from "@/features/profile/components/profile-delete-account-button";
 import { ProfileLogoutButton } from "@/features/profile/components/profile-logout-button";
 import { ProfilePlatformUsernamesForm } from "@/features/profile/components/profile-platform-usernames-form";
@@ -48,7 +49,7 @@ export default function ProfileScreen() {
           <Text style={styles.pageTitle} accessibilityRole="header">
             My Profile
           </Text>
-          <Text variant="muted">View your account details as you solve puzzles and learn openings.</Text>
+          <Text variant="muted">View your account details and linked chess accounts.</Text>
         </View>
 
         {refreshError ? <Message tone="error">{refreshError}</Message> : null}
@@ -104,6 +105,8 @@ export default function ProfileScreen() {
             <ProfileDeleteAccountButton />
           </CardContent>
         </Card>
+
+        <AboutCard />
       </ScrollView>
     </SafeAreaView>
   );

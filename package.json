@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "colors": "node scripts/convert-web-colors.mjs && prettier --write src/theme/colors.ts",
     "test": "jest",
-    "engine:copy": "node scripts/copy-stockfish-engine.mjs"
+    "engine:copy": "node scripts/copy-stockfish-engine.mjs",
+    "licenses": "node scripts/generate-licenses.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/outfit": "^0.4.3",
