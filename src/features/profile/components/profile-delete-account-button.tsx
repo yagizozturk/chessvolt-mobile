@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Message } from "@/components/ui/message";
 import { Text } from "@/components/ui/text";
-import { deleteAccountAndSignOut } from "@/features/profile/services/delete-account";
+import { useAuthStore } from "@/features/auth/store/auth-store";
+import {
+  APPLE_REAUTH_CANCELLED_MESSAGE,
+  deleteAccountAndSignOut,
+  hasAppleIdentity,
+} from "@/features/profile/services/delete-account";
 import { colors, radius, spacing } from "@/theme";
 
 // ================================================================================================
 // Web: features/profile/components/profile-delete-account-button.tsx + mobilde ikinci onay:
 // 1. adım web'deki uyarı, 2. adım "DELETE" yazdırma. İstek sürerken diyalog kapanmaz.
+// Apple kimliği olan hesaplarda "Delete account" Apple onay ekranını açar (services/delete-account.ts).
 // ================================================================================================
 const CONFIRMATION_WORD = "DELETE";
 
@@ -22,6 +28,7 @@ export function ProfileDeleteAccountButton() {
   const [confirmation, setConfirmation] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const usesApple = useAuthStore((s) => hasAppleIdentity(s.session?.user));
 
   function open() {
     setConfirmation("");
@@ -41,7 +48,7 @@ export function ProfileDeleteAccountButton() {
     const result = await deleteAccountAndSignOut();
     // Başarıda oturum kapanır ve root layout giriş ekranına geçer; bu bileşen kaldırılır.
     if (!result.ok) {
-      setError(result.error);
+      setError("cancelled" in result ? APPLE_REAUTH_CANCELLED_MESSAGE : result.error);
       setIsDeleting(false);
     }
   }
@@ -82,6 +89,7 @@ export function ProfileDeleteAccountButton() {
                 <Text variant="muted">
                   Your account and all of its data will be deleted right away. Type {CONFIRMATION_WORD} in capital
                   letters to continue.
+                  {usesApple ? " You will then confirm with your Apple ID." : ""}
                 </Text>
                 <Input
                   value={confirmation}

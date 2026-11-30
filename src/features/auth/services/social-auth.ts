@@ -90,3 +90,35 @@ export async function signInWithApple(): Promise<SocialAuthResult> {
   if (fullName) await supabase.auth.updateUser({ data: { full_name: fullName } });
   return { ok: true };
 }
+
+// ================================================================================================
+// Hesap silmeden hemen önce Apple'dan taze bir authorizationCode (mobile-api.md → Deleting the account).
+// Kod tek kullanımlık ve 5 dakikada doluyor; bu yüzden sadece DELETE isteğinden hemen önce çağrılır.
+// Kapsam istenmez: sunucu kodu sadece kullanıcının Apple token'larını iptal etmek için kullanır.
+// ================================================================================================
+export type AppleReauthorizationResult =
+  | { ok: true; authorizationCode: string }
+  | { ok: false; cancelled: true }
+  | { ok: false; cancelled?: false; error: string };
+
+const APPLE_REAUTH_ERROR = "Could not confirm your Apple ID. Please try again.";
+
+export async function reauthorizeWithApple(): Promise<AppleReauthorizationResult> {
+  if (!(await isAppleSignInAvailable())) {
+    return {
+      ok: false,
+      error: "This account uses Sign in with Apple. Delete it from the ChessVolt app on an iPhone.",
+    };
+  }
+
+  try {
+    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    if (!credential.authorizationCode) return { ok: false, error: APPLE_REAUTH_ERROR };
+    return { ok: true, authorizationCode: credential.authorizationCode };
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "ERR_REQUEST_CANCELED") {
+      return { ok: false, cancelled: true };
+    }
+    return { ok: false, error: APPLE_REAUTH_ERROR };
+  }
+}
