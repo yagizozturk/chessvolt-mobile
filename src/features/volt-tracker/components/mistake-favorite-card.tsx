@@ -11,20 +11,19 @@ import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
 import { VoltBattery } from "@/components/volt-battery/volt-battery";
 import { FavoriteButton } from "@/features/favorites/components/favorite-button";
+import { getMistakeSourceLabel } from "@/features/volt-tracker/utilities/get-mistake-source-label";
 import { getOrientationFromFen } from "@/shared/chess/get-orientation-from-fen";
 import { getFillPercent } from "@/shared/volt/volt-config";
 import { colors, fontSize, radius, spacing, webColors } from "@/theme";
 
 const BOARD_SIZE = 96;
 const ICON_SIZE = 14;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ================================================================================================
 // Web: features/user-favorites/components/user-favorite-game-analysis-mistakes.tsx. Hatadan önceki pozisyon,
 // başlık ("Played Bc4"), kalite, tarih ve platform. Mobilde ek olarak Volt pili ve son denemenin sonucu
 // (web'de puzzle kartlarında var), ve favoriden çıkarma yıldızı.
-// Platform: kayıtlarda source her zaman "chesscom" (mobile-api.md → Game analysis); bu yüzden oyun kimliğinden
-// çıkarılır: Chess.com uuid, Lichess 8 karakterlik id.
+// Platform: hata kaydının source alanı (web gibi; 30 Kasım 2026'dan beri gerçek platform).
 // ================================================================================================
 
 function formatDate(dateStr: string) {
@@ -51,7 +50,7 @@ export const MistakeFavoriteCard = memo(function MistakeFavoriteCard({
   const mistake = favorite.gameAnalysisMistake;
   if (!mistake) return null;
 
-  const platform = UUID.test(mistake.gameId) ? "chess.com" : "lichess";
+  const platform = getMistakeSourceLabel(mistake.source);
   const latest = favorite.volt?.latestAttempt ?? null;
   const voltPercent = favorite.volt ? getFillPercent(favorite.volt.score.volt, favorite.volt.score.maxVolt) : null;
 
