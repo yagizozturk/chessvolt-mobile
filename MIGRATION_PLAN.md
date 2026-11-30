@@ -1,6 +1,6 @@
 # ChessVolt Mobile — Geçiş Planı (v1.0)
 
-> Durum: Faz 0 tamam; Faz 1, 2 ve 3 kodu main'de (gerçek cihaz testi Faz 4 öncesi toplu yapılacak) · Son güncelleme: 25 Kasım 2026
+> Durum: Faz 0–3 main'de, uygulama gerçek iPhone'da çalışıyor. Faz 4 (iOS mağaza hazırlığı) kodu main'de; hesap işleri ve GPL kararı bekliyor · Son güncelleme: 30 Kasım 2026
 > Web reposu: `yagizozturk/chessvolt.com` (Next.js 16, Supabase, Zustand, chess.js)
 > Mobil reposu: oluşturuldu (içinde basit bir tahta var)
 > API referansı: web reposunda `docs/mobile-api.md`
@@ -69,15 +69,21 @@ Prompt: `claude/prompts/faz-1-mobile-agent.md`
 - [x] Bir hataya tıklayınca tekrar çözme ekranı (Faz 2'deki bileşen); attempt akışı `mobile-api.md` → "Practicing a mistake".
 - [x] Puzzle/açılış sekmeleri gizli ya da "yakında". _(Gizli.)_
 
-### Faz 4 — Mağaza
-- [ ] İkon, splash, uygulama adı, bundle id.
-- [ ] Gizlilik politikası URL'i (`/privacy` var), App Store gizlilik etiketleri, Google Play Data Safety formu.
-- [ ] EAS Build + Submit, TestFlight ve Google Play iç test.
-- [ ] Sentry (web'de var) ve analytics.
-- [ ] Apple inceleme için demo hesap.
+### Faz 4 — Mağaza (iOS; Android sonra)
+- [x] İkon, splash, uygulama adı, bundle id. _(Web logosu: sarı Zap, koyu zemin. Sürüm 1.0.0, sadece iPhone, sadece dikey.)_
+- [x] Mağaza öncesi kod kontrolü: debug kodu yok, spike kodu sızmamış, error boundary, bağlantı yokken anlaşılır mesajlar.
+- [x] Gizlilik politikası URL'i (`/privacy`), destek URL'i (`/contact`), App Store gizlilik etiketleri, privacy manifest, şifreleme beyanı (`docs/app-store.md`).
+- [ ] Google Play Data Safety formu. _(Android ile birlikte.)_
+- [x] EAS profilleri (development, preview, production) ve submit yapılandırması. _(Hesap işleri: `eas init`, env değişkenleri, App Store Connect kaydı; README → Yayın.)_
+- [ ] TestFlight ve Google Play iç test.
+- [ ] Sentry. _(Ertelendi; adımlar `docs/app-store.md` ve final raporda.)_ Analytics v1.0'da yok.
+- [x] Apple inceleme notları ve demo hesap hazırlığı (`docs/app-store.md`). _(Hesabın kendisi açılacak.)_
+- [x] Hakkında / açık kaynak lisansları ekranı (Profil → About).
+- [ ] Hesap silmede Apple token iptali (mobil tarafı). _(Web değişikliği `main`'de bekleniyor.)_
+- [ ] Stockfish GPL kararı (`docs/app-store.md` → License status).
 
 ## 3. Riskler ve açık sorular
-1. **Stockfish GPLv3 lisansı:** Stockfish'i uygulamanın içine gömüp dağıtmak, GPL kapsamında uygulamanın kaynak kodunu da açma yükümlülüğü doğurabilir. Stockfish ekibi bu konuda geçmişte hukuki adım attı. Web reposunun public olması bir avantaj olabilir. Yayından önce netleştirilmeli.
+1. **Stockfish GPLv3 lisansı:** Stockfish'i uygulamanın içine gömüp dağıtmak, GPL kapsamında uygulamanın kaynak kodunu da açma yükümlülüğü doğurabilir. Stockfish ekibi bu konuda geçmişte hukuki adım attı. Yayından önce netleştirilmeli. Durum ve seçenekler: `docs/app-store.md` → License status. Uygulama içi lisans bildirimleri ve kaynak bağlantıları hazır.
 2. **Yedek motor yok.** chess-api.com yolu kaldırıldı. Motor WebView'da; sistem WebView'ı kapatırsa analiz tekrar başlatılır. Gerekirse seçenekler: native Stockfish (lite ağ için stockfish.js kaynağını derlemek, ~3–5 gün) ya da sunucu tarafı Stockfish.
 3. ~~**Native Stockfish paketleri genç ve küçük projeler.**~~ WebView seçildiği için native paket kullanılmıyor.
 4. **Analiz süresi ve pil:** Web ayarları (depth 14/20, 3–8 sn) telefonda uzun sürebilir. Simülatörde (Mac işlemcisi) 27 hamlelik oyun yaklaşık yarım dakika; orta seviye Android'de ölçülmedi (Faz 4 öncesi cihaz testi). Analiz arka planda ilerlemez (iOS süreci askıya alır).

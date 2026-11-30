@@ -41,8 +41,9 @@ Başka gizli anahtar istemciye konmaz. `.env` git'e girmez.
 | `npm run lint`       | ESLint (Expo config + Prettier uyumu)                                    |
 | `npm run format`     | Prettier (web'in import sıralaması, 120 karakter)                        |
 | `npm run colors`     | Web'in `app/globals.css` renklerini hex'e çevirip `src/theme/colors.ts`'e yazar |
-| `npm test`           | Jest (jest-expo): motor ve analiz algoritması birim testleri (sahte motorla) |
+| `npm test`           | Jest (jest-expo): motor, analiz algoritması (sahte motorla) ve lisans ekranı testleri |
 | `npm run engine:copy` | Web'in `public/stockfish/` dosyalarını (Stockfish 19 lite WASM + yükleyici) uygulamaya kopyalar |
+| `npm run licenses`   | Profil → About → Open-source licenses listesini `node_modules`'tan yeniden üretir (bağımlılık değişince) |
 
 ## Akış
 
@@ -78,3 +79,46 @@ yüklenir, internetten değil; web'deki dosyalar değişirse `npm run engine:cop
 - Sistem WebView'ı kapatırsa analiz hata mesajıyla biter ve tekrar başlatılabilir.
 
 Karar ve ölçümler: `spike/engine` branch'i, `docs/engine-spike.md`.
+
+## Yayın (iOS)
+
+Mağaza metinleri, gizlilik etiketleri, inceleme notları, ekran görüntüleri ve lisans durumu:
+[docs/app-store.md](docs/app-store.md).
+
+EAS profilleri (`eas.json`):
+
+| Profil        | Ne için                                         | Dağıtım                     |
+| ------------- | ----------------------------------------------- | --------------------------- |
+| `development` | Geliştirme build'i (dev client, Metro'ya bağlanır) | internal (kayıtlı cihazlar) |
+| `preview`     | TestFlight'ta iç test                           | store, build numarası artar |
+| `production`  | App Store                                       | store, build numarası artar |
+
+İlk kurulum (bir kez):
+
+```bash
+npm install -g eas-cli          # güncel sürüm
+eas login
+eas init                        # Expo projesi oluşturur, app.json'a extra.eas.projectId yazar (commit et)
+
+# .env git'e girmediği için EXPO_PUBLIC_ değerleri EAS ortam değişkeni olarak tanımlanır
+for ENV in development preview production; do
+  eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_URL --value "https://<proje>.supabase.co" --visibility plaintext --non-interactive
+  eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility sensitive --non-interactive
+  eas env:create --environment $ENV --name EXPO_PUBLIC_API_BASE_URL --value "https://www.chessvolt.com" --visibility plaintext --non-interactive
+done
+```
+
+Build ve gönderim:
+
+```bash
+eas build --platform ios --profile preview                   # TestFlight için
+eas submit --platform ios --profile preview --latest          # son build'i App Store Connect'e yükler
+eas build --platform ios --profile production --auto-submit  # mağaza sürümü
+```
+
+`eas submit`, `eas.json` → `submit.production.ios.ascAppId` değerini kullanır: App Store Connect'te uygulama
+oluşturulunca "App Information → Apple ID" numarasını buraya yaz.
+
+Motor dosyaları (`assets/engine/*.wasm`, `src/engine/webview/stockfish-loader-source.ts`) git'te olduğu için EAS
+bulut build'i (temiz klon) onları pakete alır; web reposuna ihtiyaç duymaz.
+
