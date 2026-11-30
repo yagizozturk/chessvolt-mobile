@@ -108,6 +108,12 @@
     "experiments": {
       "typedRoutes": true
     },
-    "backgroundColor": "#09090b"
+    "backgroundColor": "#09090b",
+    "owner": "yagizozturk",
+    "extra": {
+      "eas": {
+        "projectId": "6da07632-24a8-4741-b6da-d9cc424c280e"
+      }
+    }
   }
 }
