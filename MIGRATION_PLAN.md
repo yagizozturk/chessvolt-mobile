@@ -79,7 +79,8 @@ Prompt: `claude/prompts/faz-1-mobile-agent.md`
 - [ ] Sentry. _(Ertelendi; adımlar `docs/app-store.md` ve final raporda.)_ Analytics v1.0'da yok.
 - [x] Apple inceleme notları ve demo hesap hazırlığı (`docs/app-store.md`). _(Hesabın kendisi açılacak.)_
 - [x] Hakkında / açık kaynak lisansları ekranı (Profil → About).
-- [ ] Hesap silmede Apple token iptali (mobil tarafı). _(Web değişikliği `main`'de bekleniyor.)_
+- [x] Hesap silmede Apple token iptali (mobil tarafı). _(Apple kimliği olan hesaplar silmeden hemen önce `appleAuthorizationCode` gönderir; `apple_reauth_required` gelirse yeniden yetkilendirip tekrar dener.)_
+- [x] Web'in Faz 4 API değişiklikleri: `ApiResponse.code`, toplu `GET /http/game-analysis/analyzed`, hata kayıtlarında gerçek platform (`source`).
 - [ ] Stockfish GPL kararı (`docs/app-store.md` → License status).
 
 ## 3. Riskler ve açık sorular
