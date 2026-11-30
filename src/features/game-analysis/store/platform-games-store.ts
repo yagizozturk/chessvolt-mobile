@@ -13,6 +13,7 @@ type PlatformGamesStore = {
   analyzedById: Record<string, boolean>;
   rememberGames: (games: PlatformGame[]) => void;
   setAnalyzed: (gameId: string, analyzed: boolean) => void;
+  setAnalyzedMany: (analyzedById: Record<string, boolean>) => void;
   reset: () => void;
 };
 
@@ -24,5 +25,6 @@ export const usePlatformGamesStore = create<PlatformGamesStore>()((set) => ({
       gamesById: { ...state.gamesById, ...Object.fromEntries(games.map((game) => [game.uuid, game])) },
     })),
   setAnalyzed: (gameId, analyzed) => set((state) => ({ analyzedById: { ...state.analyzedById, [gameId]: analyzed } })),
+  setAnalyzedMany: (analyzedById) => set((state) => ({ analyzedById: { ...state.analyzedById, ...analyzedById } })),
   reset: () => set({ gamesById: {}, analyzedById: {} }),
 }));
