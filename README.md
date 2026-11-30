@@ -41,7 +41,7 @@ Başka gizli anahtar istemciye konmaz. `.env` git'e girmez.
 | `npm run lint`       | ESLint (Expo config + Prettier uyumu)                                    |
 | `npm run format`     | Prettier (web'in import sıralaması, 120 karakter)                        |
 | `npm run colors`     | Web'in `app/globals.css` renklerini hex'e çevirip `src/theme/colors.ts`'e yazar |
-| `npm test`           | Jest (jest-expo): motor ve analiz algoritması birim testleri (sahte motorla) |
+| `npm test`           | Jest (jest-expo): motor, analiz algoritması (sahte motorla) ve lisans ekranı testleri |
 | `npm run engine:copy` | Web'in `public/stockfish/` dosyalarını (Stockfish 19 lite WASM + yükleyici) uygulamaya kopyalar |
 | `npm run licenses`   | Profil → About → Open-source licenses listesini `node_modules`'tan yeniden üretir (bağımlılık değişince) |
 
