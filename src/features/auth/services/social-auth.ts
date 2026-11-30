@@ -6,6 +6,7 @@ import * as WebBrowser from "expo-web-browser";
 import { AUTH_CALLBACK_URL } from "@/features/auth/constants/auth-redirects";
 import { exchangeAuthCode } from "@/features/auth/services/auth-actions";
 import { supabase } from "@/features/auth/services/supabase-client";
+import { getAuthErrorMessage } from "@/features/auth/utilities/get-auth-error-message";
 import { setPendingDisplayName } from "@/features/profile/services/profile-service";
 
 // "cancelled": kullanıcı vazgeçti; hata mesajı gösterilmez.
@@ -25,7 +26,8 @@ export async function signInWithGoogle(): Promise<SocialAuthResult> {
     provider: "google",
     options: { redirectTo: AUTH_CALLBACK_URL, skipBrowserRedirect: true },
   });
-  if (error || !data.url) return { ok: false, error: error?.message ?? "Could not start Google sign-in." };
+  if (error || !data.url)
+    return { ok: false, error: error ? getAuthErrorMessage(error) : "Could not start Google sign-in." };
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK_URL);
   if (result.type !== "success") return { ok: false, cancelled: true };
@@ -82,7 +84,7 @@ export async function signInWithApple(): Promise<SocialAuthResult> {
   });
   if (error) {
     setPendingDisplayName(null);
-    return { ok: false, error: error.message };
+    return { ok: false, error: getAuthErrorMessage(error) };
   }
 
   if (fullName) await supabase.auth.updateUser({ data: { full_name: fullName } });

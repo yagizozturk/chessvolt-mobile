@@ -4,10 +4,14 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AppErrorScreen } from "@/components/app-error-screen/app-error-screen";
 import { useAppRouteState } from "@/features/auth/utilities/use-app-route-state";
 import { useAuthBootstrap } from "@/features/auth/utilities/use-auth-bootstrap";
 import { colors } from "@/theme";
 import { appFonts } from "@/theme/fonts";
+
+// Render hatasında beyaz ekran yerine hata ekranı (Expo Router bunu bu route'un etrafına koyar).
+export { AppErrorScreen as ErrorBoundary };
 
 // ================================================================================================
 // Yönlendirme Stack.Protected guard'larıyla yapılır. Bir guard false olunca o ekranlar geçmişten

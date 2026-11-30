@@ -2,6 +2,7 @@ import type { AuthError, EmailOtpType } from "@supabase/supabase-js";
 
 import { AUTH_CALLBACK_URL } from "@/features/auth/constants/auth-redirects";
 import { supabase } from "@/features/auth/services/supabase-client";
+import { getAuthErrorMessage } from "@/features/auth/utilities/get-auth-error-message";
 
 // ================================================================================================
 // Supabase auth çağrıları. Hata mesajları web formlarındaki gibi Supabase'in kendi mesajıdır
@@ -11,7 +12,7 @@ import { supabase } from "@/features/auth/services/supabase-client";
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
 function fail(error: AuthError | Error): AuthResult {
-  return { ok: false, error: error.message };
+  return { ok: false, error: getAuthErrorMessage(error) };
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<AuthResult> {
@@ -32,7 +33,7 @@ export async function signUpWithEmail(name: string, email: string, password: str
     },
   });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: getAuthErrorMessage(error) };
 
   if (data.user?.identities?.length === 0) {
     return { ok: false, error: "An account with this email already exists. Please sign in." };
