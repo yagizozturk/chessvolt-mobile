@@ -1,8 +1,9 @@
 import { api } from "@/api/client";
-import type { DeleteAccountData } from "@/api/types/endpoints";
+import type { DeleteAccountBody, DeleteAccountData } from "@/api/types/endpoints";
 
 // DELETE /http/account: hesabı ve tüm veriyi kalıcı siler. Sonra signOut({ scope: "local" }).
-// 403: admin hesabı · 500: silinemedi · 503: sunucuda servis anahtarı yok.
-export function deleteAccount(): Promise<DeleteAccountData> {
-  return api.delete<DeleteAccountData>("/http/account");
+// Apple kimliği olan hesaplar body'de taze bir appleAuthorizationCode gönderir; yoksa body gönderilmez.
+// Hata code'ları: 400 apple_reauth_required · 403 admin_account · 500 failed · 503 unavailable.
+export function deleteAccount(body?: DeleteAccountBody): Promise<DeleteAccountData> {
+  return api.delete<DeleteAccountData>("/http/account", body);
 }

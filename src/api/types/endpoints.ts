@@ -32,7 +32,18 @@ export type CompleteOnboardingData = {
 };
 
 // DELETE /http/account
+export type DeleteAccountBody = {
+  // Required when the account has an Apple identity, ignored otherwise.
+  // From AppleAuthentication.signInAsync() right before this call; single-use, valid for 5 minutes.
+  appleAuthorizationCode?: string | null; // at most 1000 characters
+};
 export type DeleteAccountData = { deleted: true };
+
+// GET /http/game-analysis/analyzed?gameIds=
+export type AnalyzedGamesQuery = {
+  gameIds: string; // comma-separated Chess.com uuids and/or Lichess ids; 1–50 ids, each at most 100 characters
+};
+export type AnalyzedGamesData = Record<string, boolean>; // one key per requested id: true when it has an analysis
 
 // GET /http/game-analysis/chesscom-games?username=&offset=
 export type ChessComGamesQuery = {

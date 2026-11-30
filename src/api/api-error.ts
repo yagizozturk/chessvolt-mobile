@@ -1,14 +1,17 @@
 // ================================================================================================
 // Başarısız bir API çağrısı. message: sunucunun "error" alanı (İngilizce, kullanıcıya gösterilebilir)
-// ya da ağ hatası mesajı. status: HTTP durumu; ağ hatasında 0.
+// ya da ağ hatası mesajı. status: HTTP durumu; ağ hatasında 0. code: sunucunun makine okunur nedeni
+// (ör. "apple_reauth_required"); kararlar error metnine göre değil buna göre verilir.
 // ================================================================================================
 export class ApiError extends Error {
   readonly status: number;
+  readonly code: string | null;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code: string | null = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 

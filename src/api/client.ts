@@ -90,7 +90,7 @@ export async function apiRequest<T>(method: HttpMethod, path: string, body?: unk
   const envelope = await readEnvelope<T>(response);
 
   if (!response.ok || !envelope?.success) {
-    throw new ApiError(envelope?.error ?? GENERIC_ERROR_MESSAGE, response.status);
+    throw new ApiError(envelope?.error ?? GENERIC_ERROR_MESSAGE, response.status, envelope?.code ?? null);
   }
 
   // data, başarılı yanıtta T'dir (bazı endpoint'lerde bilerek null, ör. GET /http/game-analysis/{id}).
@@ -101,5 +101,5 @@ export const api = {
   get: <T>(path: string) => apiRequest<T>("GET", path),
   post: <T>(path: string, body?: unknown) => apiRequest<T>("POST", path, body ?? {}),
   patch: <T>(path: string, body: unknown) => apiRequest<T>("PATCH", path, body),
-  delete: <T>(path: string) => apiRequest<T>("DELETE", path),
+  delete: <T>(path: string, body?: unknown) => apiRequest<T>("DELETE", path, body),
 };
