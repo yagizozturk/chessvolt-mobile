@@ -40,6 +40,7 @@ describe("about screens", () => {
     });
     const content = texts(renderer);
     expect(content).toContain("Open-source licenses");
+    expect(content).toContain("View source code");
     expect(content).toContain(STOCKFISH_NOTICE.name);
     expect(content).toContain("chess.js");
   });
@@ -50,7 +51,13 @@ describe("about screens", () => {
       renderer = create(<AboutCard />);
     });
     const content = texts(renderer);
-    for (const label of ["Contact & support", "Privacy Policy", "Terms of Service", "Open-source licenses"]) {
+    for (const label of [
+      "Contact & support",
+      "Privacy Policy",
+      "Terms of Service",
+      "Source code",
+      "Open-source licenses",
+    ]) {
       expect(content).toContain(label);
     }
   });

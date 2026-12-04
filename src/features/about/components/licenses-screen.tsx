@@ -15,10 +15,12 @@ import {
   type OpenSourceNotice,
   STOCKFISH_NOTICE,
 } from "@/features/about/constants/open-source-notices";
+import { APP_LICENSE, SOURCE_CODE_URL } from "@/features/about/constants/source-code";
 import { colors, fontSize, radius, spacing } from "@/theme";
 
 // ================================================================================================
-// Açık kaynak lisans bildirimleri. Stockfish (GPL-3.0) en üstte: telif satırları, kaynak kodu
+// Açık kaynak lisans bildirimleri. En üstte uygulamanın kendi lisansı ve kaynak kodu (GPL bunu ister);
+// sonra Stockfish (GPL-3.0): telif satırları, kaynak kodu
 // bağlantıları ve lisansın tam metni. Altında uygulamaya giren diğer paketler; dokununca lisans metni açılır.
 // Veri: scripts/generate-licenses.mjs (npm run licenses).
 // ================================================================================================
@@ -29,6 +31,25 @@ function LicenseText({ text }: { text: string }) {
     <Text style={styles.licenseText} selectable>
       {text}
     </Text>
+  );
+}
+
+function AppSourceCard() {
+  return (
+    <Card>
+      <CardHeader
+        title="ChessVolt app"
+        description={`This app is free software: you can redistribute and modify it under the GNU General Public License (${APP_LICENSE}). It comes with no warranty.`}
+      />
+      <CardContent>
+        <Button
+          variant="outline"
+          label="View source code"
+          onPress={() => void WebBrowser.openBrowserAsync(SOURCE_CODE_URL)}
+          fullWidth
+        />
+      </CardContent>
+    </Card>
   );
 }
 
@@ -132,6 +153,7 @@ export function LicensesScreen() {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text variant="muted">ChessVolt is built with these open-source projects. Thank you to their authors.</Text>
+            <AppSourceCard />
             <StockfishCard />
             <Text style={styles.sectionTitle}>Other components</Text>
           </View>
