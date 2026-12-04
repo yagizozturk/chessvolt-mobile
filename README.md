@@ -122,3 +122,16 @@ oluşturulunca "App Information → Apple ID" numarasını buraya yaz.
 Motor dosyaları (`assets/engine/*.wasm`, `src/engine/webview/stockfish-loader-source.ts`) git'te olduğu için EAS
 bulut build'i (temiz klon) onları pakete alır; web reposuna ihtiyaç duymaz.
 
+
+## Lisans
+
+Copyright (C) 2026 Yağız Öztürk
+
+Bu uygulama özgür yazılımdır: [GNU General Public License](LICENSE) sürüm 3 ya da (isteğe bağlı olarak) daha sonraki
+bir sürümün koşullarıyla yeniden dağıtılabilir ve değiştirilebilir. Hiçbir garanti verilmez; ayrıntılar için
+[LICENSE](LICENSE).
+
+Uygulama cihazda Stockfish (GPL-3.0) çalıştırır; bu yüzden kaynak kodu açıktır. Kullandığı diğer açık kaynak
+bileşenler ve lisansları uygulamada Profil → About → Open-source licenses ekranındadır (`npm run licenses`).
+
+Web reposu (`chessvolt.com`) bu lisansın kapsamında değildir; uygulama onunla yalnızca HTTP üzerinden konuşur.
