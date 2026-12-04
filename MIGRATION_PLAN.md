@@ -81,7 +81,7 @@ Prompt: `claude/prompts/faz-1-mobile-agent.md`
 - [x] Hakkında / açık kaynak lisansları ekranı (Profil → About).
 - [x] Hesap silmede Apple token iptali (mobil tarafı). _(Apple kimliği olan hesaplar silmeden hemen önce `appleAuthorizationCode` gönderir; `apple_reauth_required` gelirse yeniden yetkilendirip tekrar dener.)_
 - [x] Web'in Faz 4 API değişiklikleri: `ApiResponse.code`, toplu `GET /http/game-analysis/analyzed`, hata kayıtlarında gerçek platform (`source`).
-- [ ] Stockfish GPL kararı (`docs/app-store.md` → License status).
+- [x] Stockfish GPL kararı (`docs/app-store.md` → License status). _(Seçenek 1: mobil repo GPL-3.0-or-later, `LICENSE`; uygulamada "Source code" bağlantısı. Kalan: repoyu public yapmak, ses efektlerinin lisansını teyit etmek.)_
 
 ## 3. Riskler ve açık sorular
 1. **Stockfish GPLv3 lisansı:** Stockfish'i uygulamanın içine gömüp dağıtmak, GPL kapsamında uygulamanın kaynak kodunu da açma yükümlülüğü doğurabilir. Stockfish ekibi bu konuda geçmişte hukuki adım attı. Yayından önce netleştirilmeli. Durum ve seçenekler: `docs/app-store.md` → License status. Uygulama içi lisans bildirimleri ve kaynak bağlantıları hazır.

@@ -250,6 +250,10 @@ Use the demo account or your own account; hide anything private, such as a perso
 
 This section only describes the situation and the options. It is not legal advice; the decision is the owner's.
 
+**Decision (December 2026): option 1.** The mobile app is licensed under GPL-3.0-or-later (`LICENSE`), the
+repository is to be made public at https://github.com/yagizozturk/chessvolt-mobile, and the app links to it in
+Profile → About → Source code and at the top of the licenses screen. The web repo stays private.
+
 ### What the app includes
 
 | Component                                                                                            | License                     | How it is used                                                                                               |
