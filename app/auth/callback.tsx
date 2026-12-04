@@ -1,5 +1,5 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { router, useLocalSearchParams } from "expo-router";
+import { type Href, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
@@ -8,6 +8,8 @@ import { Message } from "@/components/ui/message";
 import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { exchangeAuthCode, verifyEmailOtp } from "@/features/auth/services/auth-actions";
+import type { AppRouteState } from "@/features/auth/utilities/get-app-route-state";
+import { useAppRouteState } from "@/features/auth/utilities/use-app-route-state";
 import { colors } from "@/theme";
 
 // ================================================================================================
@@ -24,8 +26,19 @@ type CallbackParams = {
   error_description?: string;
 };
 
+// "/" (tabs)/index'e çözülür; oturum yokken o ekran guard'ın arkasında olduğu için oraya gitmek sessizce
+// yok sayılır. Hata ekranından o anda açık olan gruba gidilir.
+const OPEN_ROUTE: Record<AppRouteState, Href> = {
+  "signed-out": "/login",
+  "password-recovery": "/reset-password",
+  onboarding: "/onboarding",
+  loading: "/loading",
+  app: "/",
+};
+
 export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<CallbackParams>();
+  const routeState = useAppRouteState();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +74,7 @@ export default function AuthCallbackScreen() {
       <Screen contentStyle={styles.content}>
         <Text variant="heading">Link invalid or expired</Text>
         <Message tone="error">{error}</Message>
-        <Button variant="volt" label="Back to login" onPress={() => router.replace("/")} fullWidth />
+        <Button variant="volt" label="Back to login" onPress={() => router.replace(OPEN_ROUTE[routeState])} fullWidth />
       </Screen>
     );
   }
